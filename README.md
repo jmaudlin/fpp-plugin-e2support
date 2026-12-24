@@ -7,7 +7,7 @@ terminal, move files and restart it. The agent runs as root and keeps an outboun
 
 1. In FPP, open **Content Setup > Plugin Manager** and paste this link into the search box:
 
-   https://raw.githubusercontent.com/jmaudlin/fpp-e2support/main/pluginInfo.json
+   https://raw.githubusercontent.com/jmaudlin/fpp-plugin-e2support/main/pluginInfo.json
 
 2. Install **E2 Support**.
 3. Open **Status/Control > E2 Support**, paste the enrollment token from your support team and press **Connect**.

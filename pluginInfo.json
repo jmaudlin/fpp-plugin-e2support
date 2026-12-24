@@ -3,9 +3,9 @@
 	"name": "E2 Support",
 	"author": "E2 Support",
 	"description": "Remote support agent for this player: your support team can see its health and logs, open a terminal, move files and restart it from the E2 Support console.",
-	"homeURL": "https://github.com/jmaudlin/fpp-e2support",
-	"srcURL": "https://github.com/jmaudlin/fpp-e2support.git",
-	"bugURL": "https://github.com/jmaudlin/fpp-e2support/issues",
+	"homeURL": "https://github.com/jmaudlin/fpp-plugin-e2support",
+	"srcURL": "https://github.com/jmaudlin/fpp-plugin-e2support.git",
+	"bugURL": "https://github.com/jmaudlin/fpp-plugin-e2support/issues",
 	"allowUpdates": 1,
 	"privacy": {
 		"summary": "Connects this player to your support team's E2 Support server, which can then manage it with full (root) rights.",
@@ -51,5 +51,5 @@
 			"sha": ""
 		}
 	],
-	"iconURL": "https://raw.githubusercontent.com/jmaudlin/fpp-e2support/main/icon.png"
+	"iconURL": "https://raw.githubusercontent.com/jmaudlin/fpp-plugin-e2support/main/icon.png"
 }
