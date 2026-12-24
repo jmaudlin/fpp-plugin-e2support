@@ -26,6 +26,8 @@ DATA=/home/fpp/media/plugindata/fpp-e2support
 COPY=/home/fpp/media/plugindata/fpp-e2support/agent
 DOWNLOAD=/home/fpp/media/plugindata/fpp-e2support/download
 HERE=$(cd "$(dirname "$0")/.." && pwd)
+# What the last connect said, ending in result=ok or result=failed: the reply to the page can get lost in FPP.
+LAST=/run/e2support-connect.log
 SERVER=$(head -n 1 "$HERE/server" 2>/dev/null)
 
 log() { echo "E2 Support: $*"; }
@@ -132,7 +134,17 @@ connect() {
   log "done. This player is now in the E2 Support console as $(hostname)"
 }
 
+connect_and_note() {
+  : > "$LAST"
+  (connect) 2>&1 | tee "$LAST"
+  if [ "${PIPESTATUS[0]}" -eq 0 ]; then echo "result=ok" >> "$LAST"; else echo "result=failed" >> "$LAST"; return 1; fi
+}
+
 status() {
+  local end
+  end=$(tail -n 1 "$LAST" 2>/dev/null)
+  case "$end" in result=*) echo "last=${end#result=}"; echo "at=$(stat -c %Y "$LAST")" ;; esac
+  echo "said=$(grep -v '^result=' "$LAST" 2>/dev/null | tail -n 1)"
   echo "server=$SERVER"
   echo "name=$(hostname)"
   if ! installed; then echo "state=missing"; return; fi
@@ -149,7 +161,7 @@ uninstall() {
 
 [ "$(id -u)" -eq 0 ] || fail "run this as root (sudo $0 ...)"
 case "${1:-}" in
-  connect) connect ;;
+  connect) connect_and_note ;;
   sync) if installed; then save; else restore; fi ;;
   status) status ;;
   restart) systemctl restart "$SERVICE" && log "restarted" ;;

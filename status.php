@@ -1,5 +1,5 @@
 <?php
-$e2 = ['server' => '', 'name' => '', 'state' => 'unknown', 'enrolled' => '0'];
+$e2 = ['server' => '', 'name' => '', 'state' => 'unknown', 'enrolled' => '0', 'last' => '', 'at' => '', 'said' => ''];
 exec('sudo -n /bin/bash ' . escapeshellarg(__DIR__ . '/scripts/e2support.sh') . ' status 2>/dev/null', $e2Lines);
 foreach ($e2Lines as $e2Line) {
     [$e2Key, $e2Value] = array_pad(explode('=', $e2Line, 2), 2, '');
@@ -18,7 +18,7 @@ $e2States = [
 ];
 ?>
 <?php // Own colors: FPP 9 gives its alert boxes white text on a pale background. ?>
-<div id="e2State" role="status" style="max-width: 48rem; margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 6px; font-weight: 600; color: #fff; background: <?= $e2Connected ? '#17663a' : '#8a4b00' ?>">
+<div id="e2State" role="status" data-last="<?= $e2Text($e2['last']) ?>" data-at="<?= $e2Text($e2['at']) ?>" data-said="<?= $e2Text($e2['said']) ?>" style="max-width: 48rem; margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 6px; font-weight: 600; color: #fff; background: <?= $e2Connected ? '#17663a' : '#8a4b00' ?>">
     <?= $e2Text($e2States[$e2['state']] ?? $e2States['unknown']) ?>
 </div>
 <pre id="e2Output" aria-live="polite" style="max-width: 48rem; margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 6px; white-space: pre-wrap; color: #fff; background: #1f2430">The buttons on this page are not working: its script did not run. Reload the page, or try another browser.</pre>
@@ -60,6 +60,25 @@ $e2States = [
     try { last = sessionStorage.getItem('e2Result') || ''; sessionStorage.removeItem('e2Result'); } catch (e) { }
     show(last);
 
+    // FPP can lose the reply although the work goes on. Reading this page again tells how it ended.
+    function followUp(tries) {
+        show('FPP lost the reply. Checking how it went...');
+        fetch(location.href, { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (html) {
+            var state = new DOMParser().parseFromString(html, 'text/html').getElementById('e2State');
+            var last = state ? state.dataset.last : '';
+            // An older result means the request never reached the script.
+            if (last && state.dataset.at !== document.getElementById('e2State').dataset.at) {
+                try { sessionStorage.setItem('e2Result', state.dataset.said || (last === 'ok' ? 'Done.' : 'That did not work.')); } catch (e) { }
+                location.reload();
+            } else { again(); }
+        }).catch(again);
+        function again() {
+            if (tries > 0) { setTimeout(function () { followUp(tries - 1); }, 3000); return; }
+            show('No result after three minutes. Reload the page to see the state.');
+            buttons.forEach(function (b) { b.disabled = false; });
+        }
+    }
+
     function run(action, token, message) {
         buttons.forEach(function (b) { b.disabled = true; });
         show(message);
@@ -76,10 +95,12 @@ $e2States = [
                     location.reload();
                     return;
                 }
+                if (!end && action === 'connect') { followUp(60); return; }
                 show((end ? '' : 'FPP gave an unexpected answer (HTTP ' + response.status + ').\n') + (said || (end && end[1] === 'ok' ? 'Nothing to show.' : 'That did not work, and there is no message.')));
                 buttons.forEach(function (b) { b.disabled = false; });
             });
         }).catch(function (error) {
+            if (action === 'connect') { followUp(60); return; }
             show('FPP did not answer: ' + error.message);
             buttons.forEach(function (b) { b.disabled = false; });
         });
