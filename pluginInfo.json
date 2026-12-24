@@ -1,0 +1,55 @@
+{
+	"repoName": "fpp-e2support",
+	"name": "E2 Support",
+	"author": "E2 Support",
+	"description": "Remote support agent for this player: your support team can see its health and logs, open a terminal, move files and restart it from the E2 Support console.",
+	"homeURL": "https://github.com/jmaudlin/fpp-e2support",
+	"srcURL": "https://github.com/jmaudlin/fpp-e2support.git",
+	"bugURL": "https://github.com/jmaudlin/fpp-e2support/issues",
+	"allowUpdates": 1,
+	"privacy": {
+		"summary": "Connects this player to your support team's E2 Support server, which can then manage it with full (root) rights.",
+		"sends": [
+			{
+				"to": "kaisupport.azurewebsites.net",
+				"what": "Device name, hardware model, serial number, MAC and IP addresses, health, and files or logs asked for",
+				"why": "Lets your support team monitor, troubleshoot and manage this player",
+				"alwaysOn": true
+			}
+		],
+		"collects": [],
+		"sensors": [],
+		"remoteAccess": "tunnel",
+		"systemChanges": [
+			{
+				"kind": "service",
+				"what": "Installs the e2support-agent service, which runs as root"
+			},
+			{
+				"kind": "download",
+				"what": "Downloads the E2 Support agent and its updates from kaisupport.azurewebsites.net"
+			},
+			{
+				"kind": "tunnel",
+				"what": "Keeps an outbound connection to kaisupport.azurewebsites.net that support staff use to manage this player"
+			}
+		],
+		"closedCode": true,
+		"other": "Uninstalling the plugin removes the agent, its settings and its copy in plugindata. The device stays listed in the E2 Support console until it is removed there."
+	},
+	"versions": [
+		{
+			"minFPPVersion": "9.0",
+			"maxFPPVersion": "9.99",
+			"branch": "main",
+			"sha": ""
+		},
+		{
+			"minFPPVersion": "10.0",
+			"maxFPPVersion": "0",
+			"branch": "main",
+			"sha": ""
+		}
+	],
+	"iconURL": "https://raw.githubusercontent.com/jmaudlin/fpp-e2support/main/icon.png"
+}
