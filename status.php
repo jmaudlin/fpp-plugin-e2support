@@ -30,10 +30,10 @@ $e2States = [
 
 <details <?= $e2Connected ? '' : 'open' ?>>
     <summary><?= $e2Connected ? 'Connect again with a new token' : 'Connect this player' ?></summary>
-    <p>In the E2 Support console, open Clients, choose the client, then Installers and Create token. Paste the token here.</p>
+    <p>In the E2 Support console, open Clients, choose the client, then Installers and Create token. Copy the token and paste it here.</p>
     <form id="e2Connect">
         <label for="e2Token">Enrollment token</label>
-        <input type="password" id="e2Token" required autocomplete="off" size="48">
+        <input type="text" id="e2Token" required autocomplete="off" autocapitalize="off" spellcheck="false" size="48">
         <button type="submit" class="buttons btn-success">Connect</button>
     </form>
 </details>

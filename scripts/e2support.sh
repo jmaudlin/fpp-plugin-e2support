@@ -98,7 +98,11 @@ clean_download() { rm -rf /home/fpp/media/plugindata/fpp-e2support/download; }
 connect() {
   local token arch i
   IFS= read -r token
-  [[ "$token" =~ ^[A-Za-z0-9_-]{20,100}$ ]] || fail "that is not an enrollment token"
+  # The console also shows the token inside install commands: take it out of a whole pasted line.
+  if [[ "$token" =~ (ENROLLTOKEN=|--token[[:space:]]+)([A-Za-z0-9_-]+) ]]; then token=${BASH_REMATCH[2]}; fi
+  token=${token//[[:space:]]/}
+  [[ "$token" =~ ^[A-Za-z0-9_-]{43}$ ]] \
+    || fail "that is not an enrollment token. It has 43 letters, digits, - or _, and this has ${#token} characters"
   [ -n "$SERVER" ] || fail "this plugin has no server address; install it again from the E2 Support console"
   arch=$(architecture) || exit 1
 
