@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_X_E2_SUPPORT'] ?? '
 }
 
 $action = $_POST['action'] ?? '';
-if (!in_array($action, ['connect', 'restart'], true)) {
+if (!in_array($action, ['connect', 'restart', 'log'], true)) {
     http_response_code(400);
     exit("Unknown action\n");
 }
@@ -26,14 +26,16 @@ $process = proc_open(
 );
 if (!is_resource($process)) {
     http_response_code(500);
-    exit("Could not start the script\n");
+    exit("Could not start the script\nresult=failed\n");
 }
 fwrite($pipes[0], $token . "\n");
 fclose($pipes[0]);
 $output = stream_get_contents($pipes[1]);
 fclose($pipes[1]);
-if (proc_close($process) !== 0) {
+$ok = proc_close($process) === 0;
+if (!$ok) {
     http_response_code(500);
 }
-echo $output;
+// The page goes by this last line, not by the status: other output may have come first and fixed the status.
+echo rtrim($output) . "\nresult=" . ($ok ? 'ok' : 'failed') . "\n";
 exit;

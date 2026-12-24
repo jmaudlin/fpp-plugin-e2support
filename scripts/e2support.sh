@@ -5,6 +5,7 @@
 #   e2support.sh sync         Keeps a copy of the agent under media/, and puts the agent back if it is gone (see below).
 #   e2support.sh status       Prints key=value lines for the plugin's page.
 #   e2support.sh restart      Restarts the agent.
+#   e2support.sh log          Prints the end of the agent's log.
 #   e2support.sh uninstall    Removes the agent, its settings and the copy.
 #
 # Why a copy: an FPP OS upgrade (.fppos) replaces /opt, /etc and /var but leaves /home/fpp/media alone. The copy lets the
@@ -151,7 +152,8 @@ case "${1:-}" in
   connect) connect ;;
   sync) if installed; then save; else restore; fi ;;
   status) status ;;
-  restart) systemctl restart "$SERVICE" ;;
+  restart) systemctl restart "$SERVICE" && log "restarted" ;;
+  log) journalctl -u "$SERVICE" -n 60 --no-pager -o cat ;;
   uninstall) uninstall ;;
-  *) sed -n '2,8p' "$0"; exit 64 ;;
+  *) sed -n '2,9p' "$0"; exit 64 ;;
 esac
