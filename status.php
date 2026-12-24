@@ -5,6 +5,7 @@ foreach ($e2Lines as $e2Line) {
     [$e2Key, $e2Value] = array_pad(explode('=', $e2Line, 2), 2, '');
     $e2[$e2Key] = $e2Value;
 }
+$e2Key = require __DIR__ . '/key.php';
 $e2Text = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 $e2Connected = $e2['state'] === 'running' && $e2['enrolled'] === '1';
 $e2States = [
@@ -62,10 +63,9 @@ $e2States = [
     function run(action, token, message) {
         buttons.forEach(function (b) { b.disabled = true; });
         show(message);
-        fetch('plugin.php?plugin=<?= rawurlencode(basename(__DIR__)) ?>&page=action.php&nopage=1', {
+        fetch('api/plugin/<?= rawurlencode(basename(__DIR__)) ?>/action', {
             method: 'POST',
-            headers: { 'X-E2-Support': '1' },
-            body: new URLSearchParams({ action: action, token: token })
+            body: new URLSearchParams({ key: '<?= $e2Text($e2Key) ?>', action: action, token: token })
         }).then(function (response) {
             return response.text().then(function (text) {
                 // action.php ends with this line; without it, something else answered.
